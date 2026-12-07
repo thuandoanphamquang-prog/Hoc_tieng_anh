@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#4f46e5" id="meta-theme-color">
     <title>LingoPro AI - Lộ Trình Nhập Môn AI & Tiếng Anh</title>
-    <link rel="manifest" id="pwa-manifest-link">
+    <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='50%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='32' fill='url(%23g)'/%3E%3Cpath d='M36 32h16v42h28v14H36V32z' fill='%23ffffff'/%3E%3Cpath d='M72 28l18 18h-11v18H65V46H54l18-18z' fill='%23fbbf24'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" id="apple-touch-icon-link">
 
@@ -195,6 +195,10 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                <button onclick="installPWAApp()" id="hdr-install-btn" class="hidden items-center gap-1 bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1.5 rounded-full text-xs font-extrabold shadow-sm tap-btn" title="Cài thành ứng dụng Android">
+                    <i class="fa-solid fa-download text-[10px]"></i>
+                    <span>Cài App</span>
+                </button>
                 <button onclick="navigateTo('home')" class="flex items-center gap-1 bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 px-2.5 py-1.5 rounded-full text-xs font-extrabold border border-orange-200/70 dark:border-orange-500/20 tap-btn" title="Chuỗi ngày học">
                     <i class="fa-solid fa-fire text-orange-500"></i>
                     <span id="hdr-streak">1</span>
@@ -256,25 +260,19 @@
                 </div>
             </div>
 
-            <!-- AI Studio Smart Shortcuts Strip (Reader + Writing Coach) -->
-            <div class="grid grid-cols-2 gap-3">
-                <button onclick="openStudioTool('reader')" class="bg-white dark:bg-darkcard rounded-3xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3 text-left tap-btn">
-                    <div class="w-10 h-10 rounded-2xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-lg flex-shrink-0">
-                        <i class="fa-solid fa-newspaper"></i>
+            <!-- Native App Install Banner (Auto-hides once installed as standalone app) -->
+            <div id="home-install-banner" class="bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-indigo-500/15 dark:from-emerald-950/60 dark:to-indigo-950/60 rounded-3xl p-4 border border-emerald-300/80 dark:border-emerald-500/30 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-lg flex-shrink-0 shadow-md">
+                        <i class="fa-brands fa-android"></i>
                     </div>
                     <div class="min-w-0">
-                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">Đọc Báo AI</h3>
-                        <p class="text-[11px] text-slate-400 truncate">Chạm tra từ tại chỗ</p>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">Cài LingoPro AI thành App Gốc</h3>
+                        <p id="home-install-sub" class="text-[11px] text-slate-500 dark:text-slate-300 leading-tight mt-0.5">Đóng gói thành App trong máy, không lo bị xóa mất</p>
                     </div>
-                </button>
-                <button onclick="openStudioTool('coach')" class="bg-white dark:bg-darkcard rounded-3xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3 text-left tap-btn">
-                    <div class="w-10 h-10 rounded-2xl bg-fuchsia-50 dark:bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-lg flex-shrink-0">
-                        <i class="fa-solid fa-pen-fancy"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">AI Writing Coach</h3>
-                        <p class="text-[11px] text-slate-400 truncate">Viết Slack / Email IT</p>
-                    </div>
+                </div>
+                <button onclick="installPWAApp()" id="home-install-btn" class="px-3.5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-md whitespace-nowrap tap-btn">
+                    <i class="fa-solid fa-download mr-1"></i> Cài App
                 </button>
             </div>
 
@@ -5082,6 +5080,7 @@ Trả về JSON duy nhất:
 
         window.addEventListener('load', () => {
             try {
+                registerNativeServiceWorker();
                 setupPWAManifestAndIcons();
                 loadState();
                 applyTheme();
@@ -5090,6 +5089,7 @@ Trả về JSON duy nhất:
                 renderHomeDashboard();
                 initFlashcardPhysicsSwipe();
                 initBottomSheetSwipeClose();
+                checkInstalledStandaloneState();
                 if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
                 if (appState.settings.autoSync && appState.settings.scriptUrl) {
                     syncWithAppsScript('smart', true);
@@ -5101,12 +5101,38 @@ Trả về JSON duy nhất:
             }
         });
 
+        function registerNativeServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        }
+
+        function checkInstalledStandaloneState() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                const banner = document.getElementById('home-install-banner');
+                if (banner) banner.classList.add('hidden');
+                const hdrBtn = document.getElementById('hdr-install-btn');
+                if (hdrBtn) hdrBtn.classList.add('hidden');
+            }
+        }
+
         let deferredInstallPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
             const btn = document.getElementById('btn-install-pwa');
-            if (btn) btn.innerHTML = '<i class="fa-solid fa-download mr-1"></i> Cài ngay';
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-download mr-1"></i> Cài App Gốc';
+            const homeBtn = document.getElementById('home-install-btn');
+            if (homeBtn) homeBtn.innerHTML = '<i class="fa-solid fa-download mr-1"></i> Cài App Gốc';
+            const hdrBtn = document.getElementById('hdr-install-btn');
+            if (hdrBtn) { hdrBtn.classList.remove('hidden'); hdrBtn.classList.add('flex'); }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            checkInstalledStandaloneState();
+            showToast('🎉 Đã đóng gói và cài đặt LingoPro AI thành ứng dụng trên máy!', 'success');
         });
 
         function setupPWAManifestAndIcons() {
@@ -5140,20 +5166,6 @@ Trả về JSON duy nhất:
                 const iconDataUrl = canvas.toDataURL('image/png');
                 const appleLink = document.getElementById('apple-touch-icon-link');
                 if (appleLink) appleLink.href = iconDataUrl;
-
-                const manifest = {
-                    name: 'LingoPro AI - Lộ Trình AI & Tiếng Anh',
-                    short_name: 'LingoPro AI',
-                    start_url: './',
-                    display: 'standalone',
-                    background_color: '#0b1120',
-                    theme_color: '#4f46e5',
-                    icons: [{ src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
-                };
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(blob);
-                const linkEl = document.getElementById('pwa-manifest-link');
-                if (linkEl) linkEl.href = manifestUrl;
             } catch (e) {}
         }
 
@@ -5161,7 +5173,9 @@ Trả về JSON duy nhất:
             if (deferredInstallPrompt) {
                 deferredInstallPrompt.prompt();
                 const { outcome } = await deferredInstallPrompt.userChoice;
-                if (outcome === 'accepted') showToast('Đang cài đặt LingoPro AI ra màn hình chính!', 'success');
+                if (outcome === 'accepted') {
+                    showToast('Đang đóng gói LingoPro AI thành ứng dụng Android...', 'success');
+                }
                 deferredInstallPrompt = null;
             } else {
                 document.getElementById('modal-pwa-help').classList.remove('hidden');
